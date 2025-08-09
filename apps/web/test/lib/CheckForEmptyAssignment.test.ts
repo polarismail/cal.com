@@ -30,7 +30,7 @@ describe("Tests to Check if Event Types have empty Assignment", () => {
             created: true,
             owner: {
               id: 101,
-              avatar: "avatar.svg",
+              avatar: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/avatar.svg`,
               email: "firstuser@cal.com",
               membership: "OWNER",
               name: "First user",
@@ -92,7 +92,7 @@ describe("Tests to Check if Event Types have empty Assignment", () => {
             created: true,
             owner: {
               id: 101,
-              avatar: "avatar.svg",
+              avatar: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/avatar.svg`,
               email: "firstuser@cal.com",
               membership: "OWNER",
               name: "First user",

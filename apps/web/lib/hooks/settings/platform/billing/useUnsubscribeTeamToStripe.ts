@@ -15,7 +15,7 @@ export const useUnsubscribeTeamToStripe = (
 ) => {
   const mutation = useMutation<ApiResponse, unknown>({
     mutationFn: (data) => {
-      return fetch(`/api/v2/billing/${teamId}/unsubscribe`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/billing/${teamId}/unsubscribe`, {
         method: "delete",
         headers: { "Content-type": "application/json" },
       }).then((res) => res?.json());

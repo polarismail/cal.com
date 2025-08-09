@@ -37,6 +37,7 @@ import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { useTelemetry } from "@calcom/lib/hooks/useTelemetry";
 import { collectPageParameters, telemetryEventTypes } from "@calcom/lib/telemetry";
 import { IS_EUROPE } from "@calcom/lib/timezoneConstants";
+import { localStorage } from "@calcom/lib/webstorage";
 import { signupSchema as apiSignupSchema } from "@calcom/prisma/zod-utils";
 import type { inferSSRProps } from "@calcom/types/inferSSRProps";
 import classNames from "@calcom/ui/classNames";
@@ -232,7 +233,7 @@ export default function Signup({
 
   const signUp: SubmitHandler<FormValues> = async (_data) => {
     const { cfToken, ...data } = _data;
-    await fetch("/api/auth/signup", {
+    await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/auth/signup`, {
       body: JSON.stringify({
         ...data,
         language: i18n.language,

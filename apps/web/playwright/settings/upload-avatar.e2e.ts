@@ -66,7 +66,10 @@ test.describe("User Avatar", async () => {
       // yes, OG image URI encodes at multiple places.. don't want to mess with that.
       const ogImageLocator = page.locator('meta[property="og:image"]');
       await expect(ogImageLocator).toHaveCount(1);
-      const searchParam = `meetingImage=${encodeURIComponent(`${CAL_URL}/api/avatar/${objectKey}.png`)}`;
+      //const searchParam = `meetingImage=${encodeURIComponent(`${CAL_URL}/api/avatar/${objectKey}.png`)}`;
+      const searchParam = `meetingImage=${encodeURIComponent(
+        `${CAL_URL}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/avatar/${objectKey}.png`
+      )}`;
       await expect(ogImageLocator).toHaveAttribute("content", new RegExp(encodeURIComponent(searchParam)));
     });
   });
@@ -123,7 +126,12 @@ test.describe("Team Logo", async () => {
       await expect(urlResponse?.status()).toBe(200);
 
       await expect(
-        page.getByTestId("tab-teams").locator(`img[src="/api/avatar/${response.objectKey}.png"]`)
+        page
+          .getByTestId("tab-teams")
+          .locator(
+            `img[src="${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/avatar/${response.objectKey}.png"]`
+          )
+        //page.getByTestId("tab-teams").locator(`img[src="/api/avatar/${response.objectKey}.png"]`)
       ).toBeVisible();
     });
   });

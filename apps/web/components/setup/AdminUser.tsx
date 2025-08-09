@@ -77,7 +77,7 @@ export const AdminUser = (props: {
 
   const onSubmit = formMethods.handleSubmit(async (data) => {
     props.onSubmit();
-    const response = await fetch("/api/auth/setup", {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/auth/setup`, {
       method: "POST",
       body: JSON.stringify({
         username: data.username.trim(),

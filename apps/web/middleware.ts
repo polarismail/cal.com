@@ -56,6 +56,17 @@ const middleware = async (req: NextRequest): Promise<NextResponse<unknown>> => {
   const isStaticFile = checkStaticFiles(req.nextUrl.pathname);
   if (isStaticFile) return isStaticFile;
 
+  if (
+    req.nextUrl.pathname.includes("/teams/") ||
+    req.nextUrl.pathname.includes("/workflows/") ||
+    req.nextUrl.pathname.includes("/settings/platform/") ||
+    req.nextUrl.pathname.includes("/insights") ||
+    req.nextUrl.pathname.includes("/settings/organizations/")
+  ) {
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    return NextResponse.redirect(new URL(`${basePath}/404`, req.url));
+  }
+
   const url = req.nextUrl;
   const reqWithEnrichedHeaders = enrichRequestWithHeaders({ req });
   const requestHeaders = new Headers(reqWithEnrichedHeaders.headers);
@@ -199,6 +210,26 @@ export const config = {
     "/:path*/embed",
     // API routes
     "/api/auth/signup",
+    "/teams/:path*", // Direct /teams/ routes
+    "/:path*/teams/:path*", // Any path with /teams/ in it
+    "/workflows/:path*", // Direct /workflows/ routes
+    "/:path*/workflows/:path*", // Any path with /workflows/ in it
+    "/settings/platform/:path*",
+    "/:path*/settings/platform/:path*",
+    "/insights/:path*",
+    "/:path*/insights/:path*",
+    "/settings/organizations/:path*",
+    "/:path*/settings/organizations/:path*",
+    // Dynamic basePath routes
+    ...(process.env.NEXT_PUBLIC_BASE_PATH
+      ? [
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/teams/:path*`,
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/workflows/:path*`,
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/settings/platform/:path*`,
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/insights/:path*`,
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/settings/organizations/:path*`,
+        ]
+      : []),
   ],
 };
 

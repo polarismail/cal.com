@@ -60,7 +60,7 @@ async function postHandler(req: NextApiRequest, res: NextApiResponse) {
 }
 
 async function getHandler() {
-  return { url: "/apps/exchange2013-calendar/setup" };
+  return { url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apps/exchange2013-calendar/setup` };
 }
 
 export default defaultHandler({

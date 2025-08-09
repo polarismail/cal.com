@@ -15,7 +15,9 @@ function MyApp(props: AppProps) {
   const { Component, pageProps } = props;
 
   return (
-    <SessionProvider session={pageProps.session ?? undefined}>
+    <SessionProvider
+      session={pageProps.session ?? undefined}
+      basePath={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/auth`}>
       <WebPushProvider>
         {/* @ts-expect-error FIXME remove this comment when upgrading typescript to v5 */}
         <CacheProvider>

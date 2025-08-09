@@ -57,7 +57,7 @@ const CalendarSwitch = (props: ICalendarSwitchProps) => {
       };
 
       if (isOn) {
-        const res = await fetch("/api/availability/calendar", {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/availability/calendar`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -69,12 +69,15 @@ const CalendarSwitch = (props: ICalendarSwitchProps) => {
           throw new Error("Something went wrong");
         }
       } else {
-        const res = await fetch(`/api/availability/calendar?${new URLSearchParams(body)}`, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/api/availability/calendar?${new URLSearchParams(body)}`,
+          {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!res.ok) {
           throw new Error("Something went wrong");

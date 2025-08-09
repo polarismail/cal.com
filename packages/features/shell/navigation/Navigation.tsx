@@ -10,12 +10,10 @@ import {
 import { KBarTrigger } from "@calcom/features/kbar/Kbar";
 import classNames from "@calcom/ui/classNames";
 
-import { TeamInviteBadge } from "../TeamInviteBadge";
 import type { NavigationItemType } from "./NavigationItem";
 import { NavigationItem, MobileNavigationItem, MobileNavigationMoreItem } from "./NavigationItem";
 
 export const MORE_SEPARATOR_NAME = "more";
-
 const getNavigationItems = (orgBranding: OrganizationBranding): NavigationItemType[] => [
   {
     name: "event_types_page_title",
@@ -44,13 +42,6 @@ const getNavigationItems = (orgBranding: OrganizationBranding): NavigationItemTy
         } satisfies NavigationItemType,
       ]
     : []),
-  {
-    name: "teams",
-    href: "/teams",
-    icon: "users",
-    badge: <TeamInviteBadge />,
-    moreOnMobile: true,
-  },
   {
     name: "apps",
     href: "/apps",
@@ -87,45 +78,7 @@ const getNavigationItems = (orgBranding: OrganizationBranding): NavigationItemTy
     href: "/more",
     icon: "ellipsis",
   },
-  {
-    name: "routing",
-    href: "/routing",
-    icon: "split",
-    isCurrent: ({ pathname }) => pathname?.startsWith("/routing") ?? false,
-    moreOnMobile: true,
-  },
-  {
-    name: "workflows",
-    href: "/workflows",
-    icon: "zap",
-    moreOnMobile: true,
-  },
-  {
-    name: "insights",
-    href: "/insights",
-    icon: "chart-bar",
-    isCurrent: ({ pathname: path, item }) => path?.startsWith(item.href) ?? false,
-    moreOnMobile: true,
-    child: [
-      {
-        name: "bookings",
-        href: "/insights",
-        isCurrent: ({ pathname: path }) => path === "/insights",
-      },
-      {
-        name: "routing",
-        href: "/insights/routing",
-        isCurrent: ({ pathname: path }) => path?.startsWith("/insights/routing") ?? false,
-      },
-      {
-        name: "router_position",
-        href: "/insights/router-position",
-        isCurrent: ({ pathname: path }) => path?.startsWith("/insights/router-position") ?? false,
-      },
-    ],
-  },
 ];
-
 const platformNavigationItems: NavigationItemType[] = [
   {
     name: "Dashboard",
@@ -175,12 +128,10 @@ const platformNavigationItems: NavigationItemType[] = [
     moreOnMobile: true,
   },
 ];
-
 const useNavigationItems = (isPlatformNavigation = false) => {
   const orgBranding = useOrgBranding();
   return useMemo(() => {
     const items = !isPlatformNavigation ? getNavigationItems(orgBranding) : platformNavigationItems;
-
     const desktopNavigationItems = items.filter((item) => item.name !== MORE_SEPARATOR_NAME);
     const mobileNavigationBottomItems = items.filter(
       (item) => (!item.moreOnMobile && !item.onlyDesktop) || item.name === MORE_SEPARATOR_NAME
@@ -188,14 +139,11 @@ const useNavigationItems = (isPlatformNavigation = false) => {
     const mobileNavigationMoreItems = items.filter(
       (item) => item.moreOnMobile && !item.onlyDesktop && item.name !== MORE_SEPARATOR_NAME
     );
-
     return { desktopNavigationItems, mobileNavigationBottomItems, mobileNavigationMoreItems };
   }, [isPlatformNavigation, orgBranding]);
 };
-
 export const Navigation = ({ isPlatformNavigation = false }: { isPlatformNavigation?: boolean }) => {
   const { desktopNavigationItems } = useNavigationItems(isPlatformNavigation);
-
   return (
     <nav className="mt-2 flex-1 md:px-2 lg:mt-4 lg:px-0">
       {desktopNavigationItems.map((item) => (
@@ -207,7 +155,6 @@ export const Navigation = ({ isPlatformNavigation = false }: { isPlatformNavigat
     </nav>
   );
 };
-
 export function MobileNavigationContainer({
   isPlatformNavigation = false,
 }: {
@@ -217,11 +164,9 @@ export function MobileNavigationContainer({
   if (status !== "authenticated") return null;
   return <MobileNavigation isPlatformNavigation={isPlatformNavigation} />;
 }
-
 const MobileNavigation = ({ isPlatformNavigation = false }: { isPlatformNavigation?: boolean }) => {
   const isEmbed = useIsEmbed();
   const { mobileNavigationBottomItems } = useNavigationItems(isPlatformNavigation);
-
   return (
     <>
       <nav
@@ -238,10 +183,8 @@ const MobileNavigation = ({ isPlatformNavigation = false }: { isPlatformNavigati
     </>
   );
 };
-
 export const MobileNavigationMoreItems = () => {
   const { mobileNavigationMoreItems } = useNavigationItems();
-
   return (
     <ul className="border-subtle mt-2 rounded-md border">
       {mobileNavigationMoreItems.map((item) => (

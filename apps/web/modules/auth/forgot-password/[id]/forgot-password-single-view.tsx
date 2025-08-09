@@ -25,7 +25,7 @@ export default function Page({ requestId, isRequestExpired, csrfToken }: PagePro
   const isEmpty = passwordValue?.length === 0;
 
   const submitChangePassword = async ({ password, requestId }: { password: string; requestId: string }) => {
-    const res = await fetch("/api/auth/reset-password", {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/auth/reset-password`, {
       method: "POST",
       body: JSON.stringify({ requestId, password }),
       headers: {

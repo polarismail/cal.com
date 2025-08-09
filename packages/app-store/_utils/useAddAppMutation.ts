@@ -80,7 +80,9 @@ function useAddAppMutation(_type: App["type"] | null, options?: UseAddAppMutatio
         returnTo,
       });
 
-      const res = await fetch(`/api/integrations/${type}/add${searchParams}`);
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/${type}/add${searchParams}`
+      );
 
       if (!res.ok) {
         const errorBody = await res.json();

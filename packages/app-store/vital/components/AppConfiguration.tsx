@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 
-import { Select } from "@calcom/ui/components/form";
 import { Button } from "@calcom/ui/components/button";
+import { Select } from "@calcom/ui/components/form";
 import { showToast } from "@calcom/ui/components/toast";
 
 export interface IAppConfigurationProps {
@@ -16,7 +16,7 @@ const saveSettings = async ({
   sleepValue: number;
 }) => {
   try {
-    const response = await fetch("/api/integrations/vital/save", {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/vital/save`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -53,7 +53,7 @@ const AppConfiguration = (props: IAppConfigurationProps) => {
   const [saveLoading, setSaveLoading] = useState(false);
   useEffect(() => {
     async function getVitalsConfig() {
-      const response = await fetch("/api/integrations/vital/settings", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/vital/settings`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

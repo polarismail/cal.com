@@ -61,13 +61,16 @@ export default function SendgridSetup() {
               <Form
                 form={form}
                 handleSubmit={async (values) => {
-                  const res = await fetch("/api/integrations/sendgrid/add", {
-                    method: "POST",
-                    body: JSON.stringify(values),
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                  });
+                  const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/sendgrid/add`,
+                    {
+                      method: "POST",
+                      body: JSON.stringify(values),
+                      headers: {
+                        "Content-Type": "application/json",
+                      },
+                    }
+                  );
                   const json = await res.json();
 
                   if (res.ok) {
@@ -118,13 +121,16 @@ export default function SendgridSetup() {
                       if (!check) return;
                       const api_key = form.getValues("api_key");
                       setTestLoading(true);
-                      const res = await fetch("/api/integrations/sendgrid/check", {
-                        method: "POST",
-                        body: JSON.stringify({ api_key }),
-                        headers: {
-                          "Content-Type": "application/json",
-                        },
-                      });
+                      const res = await fetch(
+                        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/sendgrid/check`,
+                        {
+                          method: "POST",
+                          body: JSON.stringify({ api_key }),
+                          headers: {
+                            "Content-Type": "application/json",
+                          },
+                        }
+                      );
 
                       if (res.status === 200) {
                         setTestPassed(true);

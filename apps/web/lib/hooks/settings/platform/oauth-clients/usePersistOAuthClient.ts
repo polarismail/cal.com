@@ -30,7 +30,7 @@ export const useCreateOAuthClient = (
     CreateOAuthClientInput
   >({
     mutationFn: (data) => {
-      return fetch("/api/v2/oauth-clients", {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients`, {
         method: "post",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(data),
@@ -65,7 +65,7 @@ export const useUpdateOAuthClient = (
     Omit<CreateOAuthClientInput, "permissions">
   >({
     mutationFn: (data) => {
-      return fetch(`/api/v2/oauth-clients/${clientId}`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${clientId}`, {
         method: "PATCH",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(data),
@@ -99,7 +99,7 @@ export const useDeleteOAuthClient = (
   const mutation = useMutation<ApiResponse<PlatformOAuthClientDto>, unknown, DeleteOAuthClientInput>({
     mutationFn: (data) => {
       const { id } = data;
-      return fetch(`/api/v2/oauth-clients/${id}`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${id}`, {
         method: "delete",
         headers: { "Content-type": "application/json" },
       }).then((res) => res?.json());
@@ -124,7 +124,7 @@ export const useCheckTeamBilling = (teamId?: number | null, isPlatformTeam?: boo
   const isTeamBilledAlready = useQuery({
     queryKey: [QUERY_KEY, teamId],
     queryFn: async () => {
-      const response = await fetch(`/api/v2/billing/${teamId}/check`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/billing/${teamId}/check`, {
         method: "get",
         headers: { "Content-type": "application/json" },
       });
@@ -154,7 +154,7 @@ export const useSubscribeTeamToStripe = (
 ) => {
   const mutation = useMutation<ApiResponse<{ action: string; url: string }>, unknown, SubscribeTeamInput>({
     mutationFn: (data) => {
-      return fetch(`/api/v2/billing/${teamId}/subscribe`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/billing/${teamId}/subscribe`, {
         method: "post",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(data),
@@ -191,7 +191,7 @@ export const useUpgradeTeamSubscriptionInStripe = (
 ) => {
   const mutation = useMutation<ApiResponse<{ action: string; url: string }>, unknown, SubscribeTeamInput>({
     mutationFn: (data) => {
-      return fetch(`/api/v2/billing/${teamId}/upgrade`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/billing/${teamId}/upgrade`, {
         method: "post",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(data),

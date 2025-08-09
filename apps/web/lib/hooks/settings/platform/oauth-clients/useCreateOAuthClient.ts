@@ -20,7 +20,7 @@ export const useCreateOAuthClient = (
 ) => {
   return useMutation<ApiResponse<CreateOAuthClientOutput>, unknown, CreateOAuthClientInput>({
     mutationFn: async (data) => {
-      return fetch("/api/v2/oauth-clients", {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients`, {
         method: "post",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(data),

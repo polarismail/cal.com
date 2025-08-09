@@ -81,6 +81,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === "GET") {
-    return res.status(200).json({ url: "/apps/apple-calendar/setup" });
+    return res
+      .status(200)
+      .json({ url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apps/apple-calendar/setup` });
   }
 }

@@ -25,7 +25,7 @@ export const useOAuthClientWebhooks = (clientId: string) => {
   const query = useQuery<ApiSuccessResponse<Output[]>>({
     queryKey: ["oauth-clients-webhooks", "findMany", clientId],
     queryFn: () => {
-      return fetch(`/api/v2/oauth-clients/${clientId}/webhooks`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${clientId}/webhooks`, {
         method: "get",
         headers: { "Content-type": "application/json" },
       }).then((res) => res.json());
@@ -40,10 +40,13 @@ export const useOAuthClientWebhook = (clientId: string, webhookId: string) => {
   const query = useQuery<ApiSuccessResponse<Output>>({
     queryKey: ["oauth-clients-webhooks", "findOne", clientId, webhookId],
     queryFn: () => {
-      return fetch(`/api/v2/oauth-clients/${clientId}/webhooks/${webhookId}`, {
-        method: "get",
-        headers: { "Content-type": "application/json" },
-      }).then((res) => res.json());
+      return fetch(
+        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${clientId}/webhooks/${webhookId}`,
+        {
+          method: "get",
+          headers: { "Content-type": "application/json" },
+        }
+      ).then((res) => res.json());
     },
     enabled: !!clientId,
   });
@@ -58,11 +61,14 @@ export const useUpdateOAuthClientWebhook = (clientId: string) => {
     { webhookId: string; body: Partial<Input> }
   >({
     mutationFn: ({ webhookId, body }) => {
-      return fetch(`/api/v2/oauth-clients/${clientId}/webhooks/${webhookId}`, {
-        method: "PATCH",
-        headers: { "Content-type": "application/json" },
-        body: JSON.stringify(body),
-      }).then((res) => res.json());
+      return fetch(
+        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${clientId}/webhooks/${webhookId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      ).then((res) => res.json());
     },
   });
 
@@ -72,7 +78,7 @@ export const useUpdateOAuthClientWebhook = (clientId: string) => {
 export const useCreateOAuthClientWebhook = (clientId: string) => {
   const mutation = useMutation<ApiSuccessResponse<Output>, unknown, Input>({
     mutationFn: (body: Input) => {
-      return fetch(`/api/v2/oauth-clients/${clientId}/webhooks`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${clientId}/webhooks`, {
         method: "POST",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(body),

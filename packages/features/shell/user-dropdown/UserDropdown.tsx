@@ -2,7 +2,8 @@ import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ROADMAP, DESKTOP_APP_LINK } from "@calcom/lib/constants";
+import { DESKTOP_APP_LINK } from "@calcom/lib/constants";
+import { getUserAvatarUrl } from "@calcom/lib/getAvatarUrl";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import useMeQuery from "@calcom/trpc/react/hooks/useMeQuery";
 import classNames from "@calcom/ui/classNames";
@@ -85,7 +86,7 @@ export function UserDropdown({ small }: UserDropdownProps) {
             )}>
             <Avatar
               size={small ? "xs" : "xsm"}
-              imageSrc={user?.avatarUrl ?? user?.avatar}
+              imageSrc={user?.avatarUrl ? getUserAvatarUrl({ avatarUrl: user.avatarUrl }) : user?.avatar}
               alt={user?.username ? `${user.username} Avatar` : "Nameless User Avatar"}
               className="overflow-hidden"
             />
@@ -158,20 +159,6 @@ export function UserDropdown({ small }: UserDropdownProps) {
                 </>
               )}
 
-              <DropdownMenuItem>
-                <DropdownItem StartIcon="map" target="_blank" href={ROADMAP}>
-                  {t("visit_roadmap")}
-                </DropdownItem>
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <DropdownItem
-                  type="button"
-                  StartIcon="circle-help"
-                  aria-hidden="true"
-                  onClick={handleHelpClick}>
-                  {t("help")}
-                </DropdownItem>
-              </DropdownMenuItem>
               {!isPlatformPages && (
                 <DropdownMenuItem className="todesktop:hidden hidden lg:flex">
                   <DropdownItem StartIcon="download" target="_blank" rel="noreferrer" href={DESKTOP_APP_LINK}>
@@ -195,7 +182,7 @@ export function UserDropdown({ small }: UserDropdownProps) {
                   StartIcon="log-out"
                   aria-hidden="true"
                   onClick={() => {
-                    signOut({ callbackUrl: "/auth/logout" });
+                    signOut({ callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH}/auth/logout` });
                   }}>
                   {t("sign_out")}
                 </DropdownItem>

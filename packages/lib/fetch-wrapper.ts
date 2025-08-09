@@ -1,7 +1,10 @@
 import { HttpError } from "./http-error";
 
 async function http<T>(path: string, config: RequestInit): Promise<T> {
-  const request = new Request(path, config);
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  const fullPath = path.startsWith("/") && !path.startsWith("http") ? `${basePath}${path}` : path;
+
+  const request = new Request(fullPath, config);
   const response: Response = await fetch(request);
 
   if (!response.ok) {

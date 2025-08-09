@@ -5,7 +5,7 @@ export const useCheckTeamBilling = (teamId?: number | null, isPlatformTeam?: boo
   const isTeamBilledAlready = useQuery({
     queryKey: [QUERY_KEY, teamId],
     queryFn: async () => {
-      const response = await fetch(`/api/v2/billing/${teamId}/check`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/billing/${teamId}/check`, {
         method: "get",
         headers: { "Content-type": "application/json" },
       });

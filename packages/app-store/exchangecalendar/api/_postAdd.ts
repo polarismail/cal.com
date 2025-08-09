@@ -49,7 +49,7 @@ export async function getHandler(req: NextApiRequest, res: NextApiResponse) {
     return res.status(500).json({ message: "Could not add this exchange account" });
   }
 
-  return res.status(200).json({ url: "/apps/installed" });
+  return res.status(200).json({ url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apps/installed` });
 }
 
 export default defaultResponder(getHandler);

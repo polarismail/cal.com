@@ -40,7 +40,7 @@ export const useIntercom = () => {
     if (!data || !statsData) return;
     let userHash;
 
-    const req = await fetch(`/api/intercom-hash`);
+    const req = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/intercom-hash`);
     const res = await req.json();
     if (res?.hash) {
       userHash = res.hash;
@@ -83,7 +83,7 @@ export const useIntercom = () => {
   const open = async () => {
     let userHash;
 
-    const req = await fetch(`/api/intercom-hash`);
+    const req = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/intercom-hash`);
     const res = await req.json();
     if (res?.hash) {
       userHash = res.hash;

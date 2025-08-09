@@ -19,7 +19,7 @@ export function NotificationSoundHandler() {
       }
 
       if (!audioBufferRef.current) {
-        const response = await fetch("/ring.mp3");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ring.mp3`);
         const arrayBuffer = await response.arrayBuffer();
         audioBufferRef.current = await audioContextRef.current.decodeAudioData(arrayBuffer);
         console.log("Audio file loaded and decoded");

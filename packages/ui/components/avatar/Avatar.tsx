@@ -3,7 +3,7 @@ import { Provider as TooltipPrimitiveProvider } from "@radix-ui/react-tooltip";
 import { cva } from "class-variance-authority";
 import Link from "next/link";
 
-import { AVATAR_FALLBACK } from "@calcom/lib/constants";
+import { AVATAR_FALLBACK, CAL_URL } from "@calcom/lib/constants";
 import classNames from "@calcom/ui/classNames";
 
 import { Tooltip } from "../tooltip";
@@ -90,7 +90,11 @@ export function Avatar(props: AvatarProps) {
           asChild={props.asChild}
           className="flex h-full items-center justify-center">
           <>
-            {props.fallback ? props.fallback : <img src={AVATAR_FALLBACK} alt={alt} className={rootClass} />}
+            {props.fallback ? (
+              props.fallback
+            ) : (
+              <img src={`${CAL_URL}${AVATAR_FALLBACK}`} alt={alt} className={rootClass} />
+            )}
           </>
         </AvatarPrimitive.Fallback>
         {indicator}

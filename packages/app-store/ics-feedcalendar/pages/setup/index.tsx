@@ -41,13 +41,16 @@ export default function ICSFeedSetup() {
                 form={form}
                 handleSubmit={async (_) => {
                   setErrorMessage("");
-                  const res = await fetch("/api/integrations/ics-feedcalendar/add", {
-                    method: "POST",
-                    body: JSON.stringify({ urls }),
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                  });
+                  const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/ics-feedcalendar/add`,
+                    {
+                      method: "POST",
+                      body: JSON.stringify({ urls }),
+                      headers: {
+                        "Content-Type": "application/json",
+                      },
+                    }
+                  );
                   const json = await res.json();
                   if (!res.ok) {
                     setErrorMessage(json?.message || t("something_went_wrong"));

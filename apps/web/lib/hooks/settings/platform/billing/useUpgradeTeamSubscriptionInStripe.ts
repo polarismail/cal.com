@@ -19,7 +19,7 @@ export const useUpgradeTeamSubscriptionInStripe = (
 ) => {
   const mutation = useMutation<ApiResponse<{ action: string; url: string }>, unknown, SubscribeTeamInput>({
     mutationFn: (data) => {
-      return fetch(`/api/v2/billing/${teamId}/upgrade`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/billing/${teamId}/upgrade`, {
         method: "post",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify(data),

@@ -31,7 +31,7 @@ function ImpersonatingBanner({ data }: ImpersonatingBannerProps) {
               </button>
             </form>
           ) : (
-            <a className="border-b border-b-black" href="/auth/logout">
+            <a className="border-b border-b-black" href={`${process.env.NEXT_PUBLIC_BASE_PATH}/auth/logout`}>
               {t("impersonating_stop_instructions")}
             </a>
           )

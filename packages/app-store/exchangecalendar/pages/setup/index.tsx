@@ -7,9 +7,9 @@ import z from "zod";
 
 import { emailSchema } from "@calcom/lib/emailSchema";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { EmailField } from "@calcom/ui/components/form";
 import { Alert } from "@calcom/ui/components/alert";
 import { Button } from "@calcom/ui/components/button";
+import { EmailField } from "@calcom/ui/components/form";
 import { Form } from "@calcom/ui/components/form";
 import { PasswordField } from "@calcom/ui/components/form";
 import { TextField } from "@calcom/ui/components/form";
@@ -85,13 +85,16 @@ export default function ExchangeSetup() {
                   form={form}
                   handleSubmit={async (values) => {
                     setErrorMessage("");
-                    const res = await fetch("/api/integrations/exchangecalendar/add", {
-                      method: "POST",
-                      body: JSON.stringify(values),
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                    });
+                    const res = await fetch(
+                      `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/exchangecalendar/add`,
+                      {
+                        method: "POST",
+                        body: JSON.stringify(values),
+                        headers: {
+                          "Content-Type": "application/json",
+                        },
+                      }
+                    );
                     const json = await res.json();
                     if (!res.ok) {
                       setErrorMessage(json?.message || t("something_went_wrong"));

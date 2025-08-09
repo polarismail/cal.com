@@ -73,7 +73,8 @@ const Page = async ({ searchParams: _searchParams }: PageProps) => {
       })
     : false;
   const isOrgAdminOrOwner = checkAdminOrOwner(session?.user?.org?.role);
-  const canViewTeamAvailability = isOrgAdminOrOwner || !isOrgPrivate;
+  //const canViewTeamAvailability = isOrgAdminOrOwner || !isOrgPrivate;
+  const canViewTeamAvailability = false;
 
   return (
     <ShellMainAppDir

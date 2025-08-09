@@ -123,26 +123,8 @@ export const SidebarExample: React.FC = () => {
                 href: "#password",
               },
               {
-                name: "Impersonation",
-                href: "#impersonation",
-              },
-              {
                 name: "Two factor auth",
                 href: "#2fa",
-              },
-            ],
-          }}
-        />
-
-        <NavigationItem
-          item={{
-            name: "Billing",
-            icon: "credit-card",
-            isExpanded: true,
-            child: [
-              {
-                name: "Manage billing",
-                href: "#manage-billing",
               },
             ],
           }}

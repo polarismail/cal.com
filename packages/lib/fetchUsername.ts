@@ -6,7 +6,7 @@ type ResponseUsernameApi = {
 };
 
 export async function fetchUsername(username: string, orgSlug: string | null) {
-  const response = await fetch("/api/username", {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/username`, {
     credentials: "include",
     method: "POST",
     body: JSON.stringify({

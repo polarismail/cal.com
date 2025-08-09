@@ -30,7 +30,7 @@ export default function CalDavCalendarSetup() {
           <div>
             {/* eslint-disable @next/next/no-img-element */}
             <img
-              src="/api/app-store/caldavcalendar/icon.svg"
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/app-store/caldavcalendar/icon.svg`}
               alt="CalDav Calendar"
               className="h-12 w-12 max-w-2xl"
             />
@@ -43,13 +43,16 @@ export default function CalDavCalendarSetup() {
                 form={form}
                 handleSubmit={async (values) => {
                   setErrorMessage("");
-                  const res = await fetch("/api/integrations/caldavcalendar/add", {
-                    method: "POST",
-                    body: JSON.stringify(values),
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                  });
+                  const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/caldavcalendar/add`,
+                    {
+                      method: "POST",
+                      body: JSON.stringify(values),
+                      headers: {
+                        "Content-Type": "application/json",
+                      },
+                    }
+                  );
                   const json = await res.json();
                   if (!res.ok) {
                     setErrorMessage(json?.message || t("something_went_wrong"));

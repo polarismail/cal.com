@@ -36,7 +36,7 @@ export function WebPushProvider({ children }: ProviderProps) {
     if (!("serviceWorker" in navigator)) return;
 
     navigator.serviceWorker
-      .register("/service-worker.js")
+      .register(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/service-worker.js`)
       .then(async (registration) => {
         if ("pushManager" in registration) {
           setPushManager(registration.pushManager);

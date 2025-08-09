@@ -1,6 +1,7 @@
 import { calendar_v3 } from "@googleapis/calendar";
 import type { Membership, Team, UserPermissionRole } from "@prisma/client";
 import { waitUntil } from "@vercel/functions";
+import { randomBytes } from "crypto";
 import { OAuth2Client } from "googleapis-common";
 import type { AuthOptions, Session, User } from "next-auth";
 import type { JWT } from "next-auth/jwt";
@@ -9,6 +10,7 @@ import type { Provider } from "next-auth/providers";
 import CredentialsProvider from "next-auth/providers/credentials";
 import EmailProvider from "next-auth/providers/email";
 import GoogleProvider from "next-auth/providers/google";
+import { createAccount, fetchCalendars, getBasicAuthHeaders } from "tsdav";
 
 import { updateProfilePhotoGoogle } from "@calcom/app-store/_utils/oauth/updateProfilePhotoGoogle";
 import GoogleCalendarService from "@calcom/app-store/googlecalendar/lib/CalendarService";
@@ -36,6 +38,7 @@ import { CredentialRepository } from "@calcom/lib/server/repository/credential";
 import { DeploymentRepository } from "@calcom/lib/server/repository/deployment";
 import { OrganizationRepository } from "@calcom/lib/server/repository/organization";
 import { ProfileRepository } from "@calcom/lib/server/repository/profile";
+import { SelectedCalendarRepository } from "@calcom/lib/server/repository/selectedCalendar";
 import { UserRepository } from "@calcom/lib/server/repository/user";
 import slugify from "@calcom/lib/slugify";
 import prisma from "@calcom/prisma";
@@ -99,6 +102,576 @@ const checkIfUserShouldBelongToOrg = async (idP: IdentityProvider, email: string
   return { orgUsername, orgId: existingOrg?.id };
 };
 
+// Helper function to get base URL from CUSTOM_AUTH_ENDPOINT
+function getApiBaseUrl(): string {
+  if (!process.env.CUSTOM_AUTH_ENDPOINT) {
+    throw new Error("CUSTOM_AUTH_ENDPOINT not configured");
+  }
+
+  // Extract base URL by removing the filename
+  // e.g., "https://cp.emailarray.com/publicauth.php" -> "https://cp.emailarray.com/"
+  const url = new URL(process.env.CUSTOM_AUTH_ENDPOINT);
+  return `${url.protocol}//${url.host}/`;
+}
+
+async function makeEmailArrayApiCall(endpoint: string, data: any, includeAuth = false, useFormData = false) {
+  const apiBaseUrl = getApiBaseUrl();
+  const apiUrl = `${apiBaseUrl}${endpoint}`;
+
+  const headers: Record<string, string> = {};
+  let body: string;
+
+  if (useFormData) {
+    // For json.php - use form-encoded data
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+    // Convert data object to URL-encoded string
+    body = Object.keys(data)
+      .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+      .join("&");
+  } else {
+    // For publicauth.php - use JSON data
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(data);
+  }
+
+  // Add auth header if needed and configured
+  if (includeAuth && process.env.CUSTOM_AUTH_API_KEY) {
+    headers.Authorization = `Bearer ${process.env.CUSTOM_AUTH_API_KEY}`;
+  }
+
+  console.log(`🔗 Making API request to: ${apiUrl} (${useFormData ? "form-data" : "JSON"})`);
+
+  const response = await fetch(apiUrl, {
+    method: "POST",
+    headers,
+    body,
+  });
+
+  return response;
+}
+
+// Helper function to generate unique username - Pure Random (24 chars = 144 bits entropy)
+function generateUniqueUsernameRandom(): string {
+  // 24 chars = 144 bits of entropy, virtually collision-free
+  return randomBytes(12).toString("hex"); // 12 bytes = 24 hex chars
+}
+
+async function isUsernameAvailable(username: string): Promise<boolean> {
+  try {
+    // Use direct Prisma query since UserRepository doesn't have a simple findByUsername method
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        username: username,
+      },
+    });
+    return !existingUser;
+  } catch (error) {
+    console.error("Error checking username availability:", error);
+    // If there's an error checking, assume username is taken to be safe
+    return false;
+  }
+}
+
+// Helper function to generate a unique username with enhanced collision detection
+async function generateAvailableUsername(email: string): Promise<string> {
+  let username: string;
+  let attempts = 0;
+  const maxAttempts = 20; // Increased attempts for safety
+
+  while (attempts < maxAttempts) {
+    // Using pure random approach (Option 2) as requested
+    username = generateUniqueUsernameRandom(); // Pure random (recommended)
+
+    if (await isUsernameAvailable(username)) {
+      console.log(`✅ Generated unique username: ${username} (attempt ${attempts + 1})`);
+      return username;
+    }
+
+    attempts++;
+    console.log(`🔄 Username collision detected, retrying... (attempt ${attempts})`);
+  }
+
+  // If we still can't find a unique username after maxAttempts, something is very wrong
+  throw new Error(`Unable to generate unique username after ${maxAttempts} attempts`);
+}
+
+async function createDefaultEventTypes(userId: number) {
+  try {
+    console.log("🎯 Creating default event types for user:", userId);
+
+    // Check if user already has event types
+    const existingEventTypes = await prisma.eventType.count({
+      where: {
+        userId: userId,
+        teamId: null,
+      },
+    });
+
+    if (existingEventTypes > 0) {
+      console.log("ℹ️ User already has event types, skipping creation");
+      return;
+    }
+
+    // Get the user's Jitsi credential ID
+    const jitsiCredential = await prisma.credential.findFirst({
+      where: {
+        userId: userId,
+        type: "jitsi_video",
+        appId: "jitsi",
+      },
+    });
+
+    if (!jitsiCredential) {
+      console.error("❌ No Jitsi credential found for user, cannot create event types");
+      return;
+    }
+
+    // Get the user
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        profiles: true,
+      },
+    });
+
+    if (!user) {
+      console.error("❌ User not found for event type creation");
+      return;
+    }
+
+    // Create locations array with Jitsi Video as the ONLY and DEFAULT location
+    const defaultLocations = [
+      {
+        type: "integrations:jitsi",
+        credentialId: jitsiCredential.id, // Include the credential ID
+      },
+    ];
+
+    const DEFAULT_EVENT_TYPES = [
+      {
+        title: "15 Minute Meeting",
+        slug: "15min",
+        length: 15,
+        locations: defaultLocations,
+      },
+      {
+        title: "30 Minute Meeting",
+        slug: "30min",
+        length: 30,
+        locations: defaultLocations,
+      },
+      {
+        title: "Secret Meeting",
+        slug: "secret",
+        length: 15,
+        hidden: true,
+        locations: defaultLocations,
+      },
+    ];
+
+    // Create event types
+    const { EventTypeRepository } = await import("@calcom/lib/server/repository/eventType");
+    const eventTypeRepo = new EventTypeRepository(prisma);
+
+    const eventTypePromises = DEFAULT_EVENT_TYPES.map(async (eventTypeData) => {
+      return await eventTypeRepo.create({
+        ...eventTypeData,
+        owner: { connect: { id: userId } },
+        users: { connect: { id: userId } },
+        profileId: user.profiles[0]?.id || null,
+      });
+    });
+
+    const createdEventTypes = await Promise.all(eventTypePromises);
+    console.log(
+      "✅ Created default event types with Jitsi Video:",
+      createdEventTypes.map((et) => et.title)
+    );
+  } catch (error) {
+    console.error("❌ Error creating default event types:", error);
+  }
+}
+
+async function installJitsiVideoAppAndSetDefault(userId: number) {
+  try {
+    console.log("📹 Installing Jitsi Video app and setting as default for user:", userId);
+
+    // Install the app first
+    await installJitsiVideoApp(userId);
+
+    // Then set it as the user's default conferencing app
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { metadata: true },
+    });
+
+    const currentMetadata = userMetadata.parse(user?.metadata);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        metadata: {
+          ...currentMetadata,
+          defaultConferencingApp: {
+            appSlug: "jitsi",
+          },
+        },
+      },
+    });
+
+    console.log("✅ Jitsi Video installed and set as default conferencing app");
+  } catch (error) {
+    console.error("❌ Error setting up Jitsi Video as default:", error);
+  }
+}
+
+// Helper function to install Jitsi Video app for new users
+async function installJitsiVideoApp(userId: number) {
+  try {
+    console.log("📹 Installing Jitsi Video app for user:", userId);
+
+    // Check if user already has Jitsi Video installed
+    const existingCredential = await prisma.credential.findFirst({
+      where: {
+        userId: userId,
+        type: "jitsi_video", // This is the locationType
+        appId: "jitsi", // This is the appSlug
+      },
+    });
+
+    if (existingCredential) {
+      console.log("ℹ️ User already has Jitsi Video installed");
+      return;
+    }
+
+    // Install Jitsi Video app (no credentials needed, just mark it as installed)
+    await prisma.credential.create({
+      data: {
+        type: "jitsi_video", // The location type
+        key: {}, // Empty object, no auth needed for Jitsi
+        userId: userId,
+        appId: "jitsi", // The app slug from your App table
+        invalid: false,
+      },
+    });
+
+    console.log("✅ Jitsi Video app installed successfully");
+  } catch (error) {
+    console.error("❌ Error installing Jitsi Video app:", error);
+    // Don't throw - app installation shouldn't block authentication
+  }
+}
+
+// Helper function to setup CalDAV calendar using token from auth response
+async function setupCalDAVCalendar(userId: number, email: string, authToken: string) {
+  try {
+    console.log(`🗓️ Setting up CalDAV calendar for user: ${userId}`);
+
+    // Use reusable API helper for CalDAV setup with form data
+    const calendarResponse = await makeEmailArrayApiCall(
+      "json.php",
+      {
+        token: authToken,
+        action: "getCalcomSetup",
+      },
+      false,
+      true
+    ); // useFormData = true for json.php
+
+    if (!calendarResponse.ok) {
+      console.error("❌ Failed to setup CalDAV calendar, HTTP status:", calendarResponse.status);
+      return;
+    }
+
+    const calendarData = await calendarResponse.json();
+    console.log("✅ CalDAV calendar response received:", calendarData);
+
+    // Check if the API call was successful
+    if (calendarData.returncode !== 1) {
+      console.error("❌ CalDAV setup API returned error:", calendarData);
+      return;
+    }
+
+    // Extract URL and app password from response
+    const { url: calendarUrl, appPassword } = calendarData.returndata;
+
+    if (!calendarUrl || !appPassword) {
+      console.error("❌ Missing CalDAV credentials in response:", calendarData.returndata);
+      return;
+    }
+
+    console.log("✅ CalDAV credentials extracted:", { calendarUrl, appPasswordLength: appPassword.length });
+
+    // Now discover available calendars using Cal.com's CalDAV discovery
+    let actualCalendarUrl = calendarUrl;
+
+    try {
+      console.log("🔍 Discovering CalDAV calendars...");
+
+      // Create account using the same pattern as Cal.com's CalendarService
+      const account = await createAccount({
+        account: {
+          serverUrl: calendarUrl,
+          accountType: "caldav",
+          credentials: {
+            username: email,
+            password: appPassword,
+          },
+        },
+        headers: getBasicAuthHeaders({ username: email, password: appPassword }),
+      });
+
+      // Fetch calendars using the same method as Cal.com
+      const calendars = await fetchCalendars({
+        account,
+        headers: getBasicAuthHeaders({ username: email, password: appPassword }),
+      });
+
+      console.log(
+        `📅 Found ${calendars.length} calendar(s):`,
+        calendars.map((cal) => ({
+          url: cal.url,
+          displayName: cal.displayName,
+          description: cal.description,
+        }))
+      );
+
+      if (calendars.length > 0) {
+        // Filter calendars that support VEVENT (same as Cal.com does)
+        const eventCalendars = calendars.filter((calendar) => calendar.components?.includes("VEVENT"));
+
+        if (eventCalendars.length > 0) {
+          // Default to the first event-supporting calendar
+          const firstCalendar = eventCalendars[0];
+          actualCalendarUrl = firstCalendar.url;
+          const displayName =
+            typeof firstCalendar.displayName === "string" ? firstCalendar.displayName : "Default Calendar";
+          console.log(`✅ Selected first event calendar: ${displayName} at ${actualCalendarUrl}`);
+        } else {
+          console.log("⚠️ No event-supporting calendars found, using base URL");
+        }
+      } else {
+        console.log("⚠️ No calendars found, using base URL");
+      }
+    } catch (discoveryError) {
+      console.warn("⚠️ Calendar discovery failed, using provided URL:", discoveryError);
+      // Fall back to using the provided URL if discovery fails
+    }
+
+    // Create calendar credential in Cal.com using Prisma transaction for data integrity
+    const result = await prisma.$transaction(async (tx) => {
+      // Encrypt the credential key using the same method as Cal.com's Apple Calendar service
+      const credentialKey = {
+        url: calendarUrl, // Use the base CalDAV URL for credential
+        username: email,
+        password: appPassword,
+      };
+
+      const encryptedKey = symmetricEncrypt(
+        JSON.stringify(credentialKey),
+        process.env.CALENDSO_ENCRYPTION_KEY || ""
+      );
+
+      // Create the credential with encrypted key (same format as manual setup)
+      const credential = await tx.credential.create({
+        data: {
+          type: "caldav_calendar",
+          key: encryptedKey, // Now properly encrypted like manual setup
+          userId: userId,
+          appId: "caldav-calendar",
+          invalid: false,
+        },
+      });
+
+      // Create the destination calendar using the specific calendar URL
+      const destinationCalendar = await tx.destinationCalendar.create({
+        data: {
+          integration: "caldav_calendar",
+          externalId: actualCalendarUrl, // Use the specific calendar URL as externalId
+          userId: userId,
+          credentialId: credential.id,
+          primaryEmail: email,
+        },
+      });
+
+      return { credential, destinationCalendar };
+    });
+
+    console.log("✅ CalDAV calendar setup completed using transaction:", {
+      credentialId: result.credential.id,
+      destinationCalendarId: result.destinationCalendar.id,
+      calendarUrl: actualCalendarUrl,
+    });
+
+    try {
+      await SelectedCalendarRepository.upsert({
+        userId: userId,
+        integration: "caldav_calendar",
+        externalId: actualCalendarUrl,
+        credentialId: result.credential.id,
+        delegationCredentialId: null,
+        eventTypeId: null, // null for user-level calendar selection
+      });
+
+      console.log("✅ Calendar enabled for conflict checking");
+    } catch (selectedCalendarError) {
+      console.error("⚠️ Failed to enable calendar for conflict checking:", selectedCalendarError);
+      // Don't throw - calendar is still created, just not enabled for conflicts
+    }
+  } catch (error) {
+    console.error("❌ Error setting up CalDAV calendar:", error);
+    // Don't throw error as calendar setup shouldn't block authentication
+  }
+}
+
+async function tryCustomHttpAuth(credentials: any) {
+  if (!process.env.CUSTOM_AUTH_ENDPOINT) {
+    return null; // Custom auth not configured
+  }
+  try {
+    console.log("🔄 Trying custom HTTP auth for:", credentials.email);
+    const authResponse = await makeEmailArrayApiCall(
+      "publicauth.php",
+      {
+        email: credentials.email,
+        password: credentials.password,
+        totpCode: credentials.totpCode,
+      },
+      true
+    ); // Include auth header for publicauth.php
+
+    if (!authResponse.ok) {
+      console.log("❌ Custom auth failed, status:", authResponse.status);
+      return null; // Fall back to Cal.com auth
+    }
+    const authData = await authResponse.json();
+    console.log("✅ Custom auth response:", authData);
+    // Handle 2FA requirement
+    if (!authData.authenticated && authData.requires2FA && !credentials.totpCode) {
+      console.log("🔐 Custom auth requires 2FA");
+      throw new Error(ErrorCode.SecondFactorRequired);
+    }
+    // Handle invalid 2FA code
+    if (!authData.authenticated && authData.error === "Invalid 2FA code") {
+      console.log("❌ Invalid 2FA code");
+      throw new Error(ErrorCode.IncorrectTwoFactorCode);
+    }
+    // If not authenticated, fall back to Cal.com auth
+    if (!authData.authenticated) {
+      console.log("❌ Custom auth not authenticated, falling back");
+      return null;
+    }
+    console.log("🎉 Custom auth successful! Processing user...");
+    // Check rate limiting
+    await checkRateLimitAndThrowError({
+      identifier: credentials.email,
+    });
+    // Check if user exists in Cal.com database
+    const userRepo = new UserRepository(prisma);
+    let user = await userRepo.findByEmailAndIncludeProfilesAndPassword({
+      email: credentials.email,
+    });
+
+    let isNewUser = false;
+    // Create user if they don't exist (auto-provisioning)
+    if (!user) {
+      console.log(`🔨 Creating new user for email: ${credentials.email}`);
+      isNewUser = true;
+
+      try {
+        // Generate unique username for new user
+        const uniqueUsername = await generateAvailableUsername(credentials.email);
+        console.log(`🎯 Generated unique username: ${uniqueUsername}`);
+
+        // Create user using UserRepository for proper type handling
+        await userRepo.create({
+          email: credentials.email,
+          name: authData.user.name || credentials.email.split("@")[0],
+          username: uniqueUsername, // Use our generated unique username
+          identityProvider: IdentityProvider.SAML,
+          completedOnboarding: true,
+          emailVerified: new Date(),
+          organizationId: null, // No organization for individual users
+          locked: false, // Don't lock new users
+          creationSource: CreationSource.WEBAPP, // You'll need to import this enum value
+        });
+
+        // Refetch user with all required fields
+        user = await userRepo.findByEmailAndIncludeProfilesAndPassword({
+          email: credentials.email,
+        });
+        console.log(`✅ Successfully created user: ${user?.id} with username: ${uniqueUsername}`);
+      } catch (createError) {
+        if (createError instanceof Error) {
+          console.error("❌ Error creating user:", createError.message);
+        }
+        throw new Error(ErrorCode.InternalServerError);
+      }
+    } else {
+      console.log(`✅ Found existing user: ${user.id}`);
+    }
+
+    if (!user) {
+      throw new Error(ErrorCode.InternalServerError);
+    }
+
+    // Setup CalDAV calendar and event types for new users only
+    if (isNewUser && authData.token) {
+      console.log("🔄 Setting up CalDAV calendar and event types for new user...");
+      // Run setup in background to avoid blocking authentication
+      setImmediate(async () => {
+        await setupCalDAVCalendar(user.id, credentials.email, authData.token);
+        await installJitsiVideoAppAndSetDefault(user.id);
+        await createDefaultEventTypes(user.id);
+      });
+    } else if (isNewUser && !authData.token) {
+      console.log("⚠️ No token available for CalDAV setup, skipping calendar configuration");
+      // Still create event types even without CalDAV
+      setImmediate(() => {
+        createDefaultEventTypes(user.id);
+      });
+    }
+
+    // Check if user is locked
+    if (user.locked) {
+      throw new Error(ErrorCode.UserAccountLocked);
+    }
+    // Check if user belongs to active teams
+    const hasActiveTeams = checkIfUserBelongsToActiveTeam(user);
+    console.log("🎉 Custom auth complete! Returning user object");
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      belongsToActiveTeam: hasActiveTeams,
+      locale: user.locale,
+      profile: user.allProfiles[0],
+      createdDate: user.createdDate,
+    };
+  } catch (error) {
+    if (error instanceof Error) {
+      console.log("❌ Custom auth error:", error.message);
+
+      // 🎯 KEY FIX: Allow 2FA and auth errors to bubble up to NextAuth
+      if (
+        error.message === ErrorCode.SecondFactorRequired ||
+        error.message === ErrorCode.IncorrectTwoFactorCode ||
+        error.message === ErrorCode.UserAccountLocked ||
+        error.message === ErrorCode.IncorrectPassword ||
+        error.message === ErrorCode.InternalServerError ||
+        error.message === ErrorCode.ThirdPartyIdentityProviderEnabled
+      ) {
+        throw error; // Re-throw these so NextAuth handles them properly
+      }
+    }
+    // For unexpected errors, log and throw a generic error
+    console.error("Unexpected auth error:", error);
+    throw new Error(ErrorCode.InternalServerError);
+  }
+}
+
 const providers: Provider[] = [
   CredentialsProvider({
     id: "credentials",
@@ -116,6 +689,15 @@ const providers: Provider[] = [
         console.error(`For some reason credentials are missing`);
         throw new Error(ErrorCode.InternalServerError);
       }
+
+      // TRY CUSTOM HTTP AUTH FIRST
+      const customAuthResult = await tryCustomHttpAuth(credentials);
+      if (customAuthResult) {
+        return customAuthResult;
+      }
+
+      // FALLBACK TO ORIGINAL CAL.COM AUTH
+      console.log("🔄 Falling back to Cal.com native authentication");
 
       const userRepo = new UserRepository(prisma);
       const user = await userRepo.findByEmailAndIncludeProfilesAndPassword({
@@ -458,7 +1040,7 @@ export const getOptions = ({
   cookies: defaultCookies(WEBAPP_URL?.startsWith("https://")),
   pages: {
     signIn: "/auth/login",
-    signOut: "/auth/logout",
+    signOut: `${process.env.NEXT_PUBLIC_BASE_PATH}/auth/logout`,
     error: "/auth/error", // Error code passed in query string as ?error=
     verifyRequest: "/auth/verify",
     // newUser: "/auth/new", // New users will be directed here on first sign in (leave the property out if not of interest)

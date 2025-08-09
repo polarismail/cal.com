@@ -198,7 +198,7 @@ const OnboardingPage = (props: PageProps) => {
             <Button
               color="minimal"
               data-testid="sign-out"
-              onClick={() => signOut({ callbackUrl: "/auth/logout" })}
+              onClick={() => signOut({ callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH}/auth/logout` })}
               className="mt-8 cursor-pointer px-4 py-2 font-sans text-sm font-medium">
               {t("sign_out")}
             </Button>

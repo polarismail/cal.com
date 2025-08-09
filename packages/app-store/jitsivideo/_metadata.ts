@@ -3,7 +3,7 @@ import type { AppMeta } from "@calcom/types/App";
 import _package from "./package.json";
 
 export const metadata = {
-  name: "Jitsi Video",
+  name: "Video Meeting",
   description: _package.description,
   installed: true,
   type: "jitsi_video",
@@ -13,14 +13,14 @@ export const metadata = {
   publisher: "Cal.com",
   url: "https://jitsi.org/",
   slug: "jitsi",
-  title: "Jitsi Meet",
+  title: "Video Meeting",
   isGlobal: false,
   email: "help@cal.com",
   appData: {
     location: {
       linkType: "dynamic",
       type: "integrations:jitsi",
-      label: "Jitsi Video",
+      label: "Video Meeting",
     },
   },
   dirName: "jitsivideo",

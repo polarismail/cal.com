@@ -39,7 +39,7 @@ export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
-    fetch("/api/get-managed-users", {
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/get-managed-users`, {
       method: "get",
     }).then(async (res) => {
       const data = await res.json();
@@ -58,7 +58,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
     if (!seeding) {
       seeding = true;
-      fetch("/api/managed-user", {
+      fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/managed-user`, {
         method: "POST",
 
         body: JSON.stringify({

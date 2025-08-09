@@ -148,9 +148,9 @@ const ProfileView = ({ user }: Props) => {
 
     setHasDeleteErrors(false); // dismiss any open errors
     if (process.env.NEXT_PUBLIC_WEBAPP_URL === "https://app.cal.com") {
-      signOut({ callbackUrl: "/auth/logout?survey=true" });
+      signOut({ callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH}/auth/logout?survey=true` });
     } else {
-      signOut({ callbackUrl: "/auth/logout" });
+      signOut({ callbackUrl: `${process.env.NEXT_PUBLIC_BASE_PATH}/auth/logout` });
     }
   };
 
@@ -594,6 +594,16 @@ const ProfileForm = ({
     formState: { isSubmitting, isDirty },
   } = formMethods;
 
+  const getPreviewSrc = (value: string | null) => {
+    if (!value) return undefined;
+    if (value.startsWith("data:")) return value; // Data URL, use as-is
+    if (value.startsWith("/api/avatar")) {
+      // Relative avatar path, add full URL with basepath
+      return `${process.env.NEXT_PUBLIC_WEBAPP_URL || ""}${value}`;
+    }
+    return value; // Other URLs, use as-is
+  };
+
   const isDisabled = isSubmitting || !isDirty;
   return (
     <Form form={formMethods} handleSubmit={handleFormSubmit}>
@@ -606,7 +616,12 @@ const ProfileForm = ({
               const showRemoveAvatarButton = value !== null;
               return (
                 <>
-                  <UserAvatar data-testid="profile-upload-avatar" previewSrc={value} size="lg" user={user} />
+                  <UserAvatar
+                    data-testid="profile-upload-avatar"
+                    previewSrc={getPreviewSrc(value)}
+                    size="lg"
+                    user={user}
+                  />
                   <div className="ms-4">
                     <h2 className="mb-2 text-sm font-medium">{t("profile_picture")}</h2>
                     <div className="flex gap-2">

@@ -18,7 +18,7 @@ export const useDeleteOAuthClient = (
   const mutation = useMutation<ApiResponse<PlatformOAuthClientDto>, unknown, DeleteOAuthClientInput>({
     mutationFn: async (data) => {
       const { id } = data;
-      return fetch(`/api/v2/oauth-clients/${id}`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${id}`, {
         method: "delete",
         headers: { "Content-type": "application/json" },
       }).then((res) => res?.json());

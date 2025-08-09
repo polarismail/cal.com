@@ -10,7 +10,7 @@ import { showToast } from "@calcom/ui/components/toast";
 
 const fetchReferralsToken = async () => {
   try {
-    const response = await fetch("/api/user/referrals-token");
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/user/referrals-token`);
 
     if (!response.ok) {
       const { error } = await response.json();

@@ -11,7 +11,7 @@ const handler: AppDeclarativeHandler = {
   handlerType: "add",
   redirect: {
     newTab: false,
-    url: "/apps/installed/crm",
+    url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apps/installed/crm`,
   },
   createCredential: ({ appType, user, slug, teamId }) =>
     createDefaultInstallation({ appType, user: user, slug, key: {}, teamId }),

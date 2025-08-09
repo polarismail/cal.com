@@ -20,7 +20,7 @@ const handler: AppDeclarativeHandler = {
     });
   },
   redirect: {
-    url: "/apps/routing-forms/forms",
+    url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apps/routing-forms/forms`,
   },
 };
 

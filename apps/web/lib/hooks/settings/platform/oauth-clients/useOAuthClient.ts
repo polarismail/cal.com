@@ -16,7 +16,7 @@ export const useOAuthClient = (clientId?: string) => {
   } = useQuery<ApiSuccessResponse<PlatformOAuthClientDto>>({
     queryKey: ["oauth-client", clientId],
     queryFn: () => {
-      return fetch(`/api/v2/oauth-clients/${clientId}`, {
+      return fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/v2/oauth-clients/${clientId}`, {
         method: "get",
         headers: { "Content-type": "application/json" },
       }).then((res) => res.json());

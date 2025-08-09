@@ -40,13 +40,16 @@ export default function Exchange2016CalendarSetup() {
               form={form}
               handleSubmit={async (values) => {
                 setErrorMessage("");
-                const res = await fetch("/api/integrations/exchange2016calendar/add", {
-                  method: "POST",
-                  body: JSON.stringify(values),
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                });
+                const res = await fetch(
+                  `${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/exchange2016calendar/add`,
+                  {
+                    method: "POST",
+                    body: JSON.stringify(values),
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                  }
+                );
                 const json = await res.json();
                 if (!res.ok) {
                   setErrorMessage(json?.message || t("something_went_wrong"));

@@ -7,6 +7,16 @@ import type { VideoApiAdapter, VideoCallData } from "@calcom/types/VideoApiAdapt
 import getAppKeysFromSlug from "../../_utils/getAppKeysFromSlug";
 import { metadata } from "../_metadata";
 
+function generateRoomId(): string {
+  // Generate two UUIDs and combine them, then take alphanumeric chars
+  const uuid1 = uuidv4().replace(/-/g, "");
+  const uuid2 = uuidv4().replace(/-/g, "");
+  const combined = (uuid1 + uuid2).replace(/[^a-zA-Z0-9]/g, "");
+
+  // Take first 32 characters
+  return combined.substring(0, 32);
+}
+
 const JitsiVideoApiAdapter = (): VideoApiAdapter => {
   return {
     getAvailability: () => {
@@ -16,24 +26,24 @@ const JitsiVideoApiAdapter = (): VideoApiAdapter => {
       const appKeys = await getAppKeysFromSlug(metadata.slug);
 
       const meetingPattern = (appKeys.jitsiPathPattern as string) || "{uuid}";
-      const hostUrl = (appKeys.jitsiHost as string) || "https://meet.jit.si/cal";
+      const hostUrl = (appKeys.jitsiHost as string) || "https://meet.pingmeet.net";
 
-      //Allows "/{Type}-with-{Attendees}" slug
-      const meetingID = meetingPattern
-        .replaceAll("{uuid}", uuidv4())
-        .replaceAll("{Title}", eventData.title)
-        .replaceAll("{Event Type Title}", eventData.type)
-        .replaceAll("{Scheduler}", eventData.attendees.map((a) => a.name).join("-"))
-        .replaceAll("{Organizer}", eventData.organizer.name)
-        .replaceAll("{Location}", eventData.location || "")
-        .replaceAll("{Team}", eventData.team?.name || "")
-        .replaceAll(" ", "-"); //Last Rule! - Replace all blanks (%20) with dashes;
+      const roomId = generateRoomId();
+
+      // Create room name (you can customize this)
+      const roomName = eventData.title || `${eventData.title}: Meeting with ${eventData.organizer.name}`;
+
+      // Base64 encode the room name
+      const encodedRoomName = Buffer.from(roomName).toString("base64");
+
+      // Generate your custom URL format
+      const meetingUrl = `${hostUrl}/publicauth/?roomId=${roomId}&roomName=${encodedRoomName}`;
 
       return Promise.resolve({
         type: metadata.type,
-        id: meetingID,
+        id: roomId,
         password: "",
-        url: `${hostUrl}/${encodeURIComponent(meetingID)}`,
+        url: `${hostUrl}/publicauth/?roomId=${roomId}&roomName=${encodedRoomName}`,
       });
     },
     deleteMeeting: async (): Promise<void> => {

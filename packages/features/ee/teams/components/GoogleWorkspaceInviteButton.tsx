@@ -5,9 +5,9 @@ import { useFlagMap } from "@calcom/features/flags/context/provider";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { useParamsWithFallback } from "@calcom/lib/hooks/useParamsWithFallback";
 import { trpc } from "@calcom/trpc";
+import { Button } from "@calcom/ui/components/button";
 import { showToast } from "@calcom/ui/components/toast";
 import { Tooltip } from "@calcom/ui/components/tooltip";
-import { Button } from "@calcom/ui/components/button";
 
 const GoogleIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -109,7 +109,9 @@ export function GoogleWorkspaceInviteButton(
         const params = new URLSearchParams({
           teamId: teamId.toString(),
         });
-        const res = await fetch(`/api/teams/googleworkspace/add?${params}`);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_PATH}/api/teams/googleworkspace/add?${params}`
+        );
 
         if (!res.ok) {
           const errorBody = await res.json();

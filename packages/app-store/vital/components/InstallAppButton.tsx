@@ -4,7 +4,7 @@ import type { InstallAppButtonProps } from "../../types";
 
 export default function InstallAppButton(props: InstallAppButtonProps) {
   const getLinkToken = async () => {
-    const res = await fetch("/api/integrations/vital/token", {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/integrations/vital/token`, {
       method: "POST",
       body: JSON.stringify({}),
       headers: {

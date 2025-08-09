@@ -15,6 +15,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const session = await getServerSession({ req });
 
+  const isBuilding =
+    process.env.NODE_ENV === "production" && !process.env.NEXTAUTH_URL?.includes("localhost");
+
   const verifyJwt = (jwt: string) => {
     const secret = new TextEncoder().encode(process.env.CALENDSO_ENCRYPTION_KEY);
 
@@ -86,9 +89,29 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       },
     };
   }
+
+  const fetchCsrfToken = async () => {
+    try {
+      const csrfUrl = `${process.env.NEXTAUTH_URL}/api/auth/csrf`;
+      console.log("Fetching CSRF from:", csrfUrl); // Debug log
+
+      const response = await fetch(csrfUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      console.log("CSRF response:", data); // Debug log
+      return data.csrfToken;
+    } catch (error) {
+      console.error("Error fetching CSRF token:", error);
+      return null;
+    }
+  };
+
   return {
     props: {
-      csrfToken: await getCsrfToken(context),
+      csrfToken: isBuilding ? null : await getCsrfToken(context),
       isGoogleLoginEnabled: IS_GOOGLE_LOGIN_ENABLED,
       isSAMLLoginEnabled,
       samlTenantID,

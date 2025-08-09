@@ -31,12 +31,14 @@ const resolveEndpoint = (links: any) => {
   };
 };
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 const url =
   typeof window !== "undefined"
-    ? "/api/trpc"
+    ? `${basePath}/api/trpc`
     : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}/api/trpc`
-    : `${process.env.NEXT_PUBLIC_WEBAPP_URL}/api/trpc`;
+    ? `https://${process.env.VERCEL_URL}${basePath}/api/trpc`
+    : `${process.env.NEXT_PUBLIC_WEBAPP_URL}${basePath}/api/trpc`;
 
 export const trpcClient = trpc.createClient({
   links: [

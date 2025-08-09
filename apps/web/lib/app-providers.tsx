@@ -273,7 +273,8 @@ const AppProviders = (props: AppPropsWithChildren) => {
   const isBookingPage = useIsBookingPage();
 
   const RemainingProviders = (
-    <EventCollectionProvider options={{ apiPath: "/api/collect-events" }}>
+    <EventCollectionProvider
+      options={{ apiPath: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/collect-events` }}>
       <CustomI18nextProvider {...props}>
         <TooltipProvider>
           <CalcomThemeProvider

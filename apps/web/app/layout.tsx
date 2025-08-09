@@ -45,7 +45,7 @@ export const viewport = {
 export const metadata = {
   icons: {
     icon: "/favicon.ico",
-    apple: "/api/logo?type=apple-touch-icon",
+    apple: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/logo?type=apple-touch-icon`,
     other: [
       {
         rel: "icon-mask",
@@ -53,12 +53,12 @@ export const metadata = {
         color: "#000000",
       },
       {
-        url: "/api/logo?type=favicon-16",
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/logo?type=favicon-16`,
         sizes: "16x16",
         type: "image/png",
       },
       {
-        url: "/api/logo?type=favicon-32",
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/logo?type=favicon-32`,
         sizes: "32x32",
         type: "image/png",
       },
