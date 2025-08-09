@@ -11,6 +11,7 @@ const {
   orgUserTypeRoutePath,
   orgUserTypeEmbedRoutePath,
 } = require("./pagesAndRewritePaths");
+
 if (!process.env.NEXTAUTH_SECRET) throw new Error("Please set NEXTAUTH_SECRET");
 if (!process.env.CALENDSO_ENCRYPTION_KEY) throw new Error("Please set CALENDSO_ENCRYPTION_KEY");
 const isOrganizationsEnabled =
@@ -170,7 +171,12 @@ const orgDomainMatcherConfig = {
 };
 
 /** @type {import("next").NextConfig} */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 const nextConfig = {
+  basePath: basePath,
+  trailingSlash: true,
+  assetPrefix: `${basePath}/`,
   output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   serverExternalPackages: [
     "deasync",
@@ -453,15 +459,15 @@ const nextConfig = {
       // These resources loads through embed as well, so they need to have CORP_CROSS_ORIGIN_HEADER
       ...[
         {
-          source: "/api/avatar/:path*",
+          source: `/api/avatar/:path*`,
           headers: [CORP_CROSS_ORIGIN_HEADER],
         },
         {
-          source: "/avatar.svg",
+          source: `/avatar.svg`,
           headers: [CORP_CROSS_ORIGIN_HEADER],
         },
         {
-          source: "/icons/sprite.svg(\\?v=[0-9a-zA-Z\\-\\.]+)?",
+          source: `/icons/sprite.svg(\\?v=[0-9a-zA-Z\\-\\.]+)?`,
           headers: [
             CORP_CROSS_ORIGIN_HEADER,
             ACCESS_CONTROL_ALLOW_ORIGIN_HEADER,

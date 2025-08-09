@@ -28,6 +28,10 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**"],
       "env": [
+        "NEXT_PUBLIC_HIDE_ENTERPRISE_FEATURES",
+        "NEXT_PUBLIC_BASE_PATH",
+        "CUSTOM_AUTH_ENDPOINT",
+        "CUSTOM_AUTH_API_KEY",
         "NEXT_PUBLIC_AVAILABILITY_SCHEDULE_INTERVAL",
         "NEXT_PUBLIC_BOOKER_NUMBER_OF_DAYS_TO_LOAD",
         "NEXT_PUBLIC_IS_E2E",
