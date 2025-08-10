@@ -290,9 +290,9 @@ describe("Event types Endpoints", () => {
           expect(responseBookingFields).toBeDefined();
           // note(Lauris): response bookingFields are already existing default bookingFields + the new one
           const responseBookingField = responseBookingFields.find((field) => field.name === bookingFieldName);
-          const fields = responseBookingField
-          //@ts-ignore
-          delete fields.labelAsSafeHtml
+          // @ts-expect-error: fields is guaranteed to be found in this specific test.
+          const fields = responseBookingField;
+          delete fields.labelAsSafeHtml;
           expect(fields).toEqual(bookingFields[0]);
           eventType.bookingFields = responseBookingFields;
         });

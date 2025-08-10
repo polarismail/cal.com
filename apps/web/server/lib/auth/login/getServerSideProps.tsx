@@ -92,7 +92,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   const fetchCsrfToken = async () => {
     try {
       const csrfUrl = `${process.env.NEXTAUTH_URL}/api/auth/csrf`;
-      console.log("Fetching CSRF from:", csrfUrl); // Debug log
+      //console.log("Fetching CSRF from:", csrfUrl); // Debug log
 
       const response = await fetch(csrfUrl);
       if (!response.ok) {
@@ -100,17 +100,17 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       }
 
       const data = await response.json();
-      console.log("CSRF response:", data); // Debug log
+      //console.log("CSRF response:", data); // Debug log
       return data.csrfToken;
     } catch (error) {
-      console.error("Error fetching CSRF token:", error);
+      //console.error("Error fetching CSRF token:", error);
       return null;
     }
   };
 
   return {
     props: {
-      csrfToken: isBuilding ? null : await fetchCsrfToken(context),
+      csrfToken: isBuilding ? null : await fetchCsrfToken(),
       isGoogleLoginEnabled: IS_GOOGLE_LOGIN_ENABLED,
       isSAMLLoginEnabled,
       samlTenantID,

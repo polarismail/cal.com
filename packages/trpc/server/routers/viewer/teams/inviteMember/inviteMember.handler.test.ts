@@ -409,7 +409,7 @@ describe("inviteMemberHandler", () => {
 
       // Call inviteMembersWithNoInviterPermissionCheck directly with isDirectUserAction=false
       const { inviteMembersWithNoInviterPermissionCheck } = await import("./inviteMember.handler");
-      
+
       const result = await inviteMembersWithNoInviterPermissionCheck({
         inviterName: loggedInUser.name,
         teamId: team.id,
@@ -487,7 +487,7 @@ describe("inviteMemberHandler", () => {
 
       // Call inviteMembersWithNoInviterPermissionCheck directly with isDirectUserAction=false
       const { inviteMembersWithNoInviterPermissionCheck } = await import("./inviteMember.handler");
-      
+
       const result = await inviteMembersWithNoInviterPermissionCheck({
         inviterName: "Test Inviter",
         teamId: team.id,
