@@ -220,16 +220,6 @@ export const config = {
     "/:path*/insights/:path*",
     "/settings/organizations/:path*",
     "/:path*/settings/organizations/:path*",
-    // Dynamic basePath routes
-    ...(process.env.NEXT_PUBLIC_BASE_PATH
-      ? [
-          `${process.env.NEXT_PUBLIC_BASE_PATH}/teams/:path*`,
-          `${process.env.NEXT_PUBLIC_BASE_PATH}/workflows/:path*`,
-          `${process.env.NEXT_PUBLIC_BASE_PATH}/settings/platform/:path*`,
-          `${process.env.NEXT_PUBLIC_BASE_PATH}/insights/:path*`,
-          `${process.env.NEXT_PUBLIC_BASE_PATH}/settings/organizations/:path*`,
-        ]
-      : []),
   ],
 };
 

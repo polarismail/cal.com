@@ -27,7 +27,7 @@ export default function ThemeLabel(props: ThemeLabelProps) {
         <img
           aria-hidden="true"
           className="cover w-full rounded-lg"
-          src={`/theme-${variant}.svg`}
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/theme-${variant}.svg`}
           alt={`theme ${variant}`}
         />
       </div>

@@ -188,7 +188,9 @@ const BookerLayoutFields = ({
             <label>
               <img
                 className="mb-3 w-full max-w-none cursor-pointer"
-                src={`/bookerlayout_${layout}${isDark ? "_dark" : ""}.svg`}
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/bookerlayout_${layout}${
+                  isDark ? "_dark" : ""
+                }.svg`}
                 alt="Layout preview"
               />
               <CheckboxField

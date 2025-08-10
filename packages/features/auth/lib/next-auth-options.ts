@@ -270,7 +270,7 @@ async function createDefaultEventTypes(userId: number) {
     ];
 
     // Create event types
-    const { EventTypeRepository } = await import("@calcom/lib/server/repository/eventType");
+    const { EventTypeRepository } = await import("@calcom/lib/server/repository/eventTypeRepository");
     const eventTypeRepo = new EventTypeRepository(prisma);
 
     const eventTypePromises = DEFAULT_EVENT_TYPES.map(async (eventTypeData) => {
